@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAH expansion checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#000,#f4f4f4);--card:light-dark(#fff,#1a1a1a);--line:light-dark(#000,#3a3a3a);--mute:light-dark(#555,#a8a8a8);--red:#e0261b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#000;color:#fff;padding-block:clamp(28px,5vw,56px) 28px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.top h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.top p{margin:0;color:#cfcfcf;max-width:60ch}
+.hand{position:relative;height:220px}
+.pc{position:absolute;width:150px;height:200px;border-radius:12px;padding:16px;font-weight:800;font-size:17px;line-height:1.2;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.pc small{position:absolute;left:16px;bottom:12px;font-size:13px;font-weight:700}
+.pc.b{background:#000;color:#fff;border:2px solid #fff;left:8%;top:0;transform:rotate(-8deg)}
+.pc.w{background:#fff;color:#000;left:38%;top:14px;transform:rotate(5deg)}
+.pc.w2{background:#fff;color:#000;left:64%;top:6px;transform:rotate(14deg)}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}.hand{height:190px}.pc{width:128px;height:170px;font-size:15px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div>
+   <h1>Expansion checklist</h1>
+   <p>Every official base set, box, themed pack and bundle, plus the retired and limited ones. Tap a card when it's in your collection.</p>
+  </div>
+  <div class="hand" aria-hidden="true">
+   <div class="pc b">My shelf is still missing ______.<small>Pick 1</small></div>
+   <div class="pc w">The Blue Box.<small>Collector</small></div>
+   <div class="pc w2">A 2012 Holiday Pack, still sealed.<small>Collector</small></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:12px}
+.count{font-weight:900;font-size:22px;white-space:nowrap}
+.count span{color:var(--mute);font-weight:700;font-size:16px}
+.track{flex:1 1 220px;height:22px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.fill{height:100%;width:0;background:var(--ink);transition:width .35s ease}
+.pct{font-weight:900;font-size:22px;min-width:3.4ch;text-align:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="bar" role="region" aria-label="Collection progress">
+ <div class="wrap">
+  <div class="count" id="count">0 <span>of 0</span></div>
+  <div class="track" role="progressbar" id="track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
+  <div class="pct" id="pct">0%</div>
+  <div class="tabs" id="tabs">
+   <button id="f-all" data-f="all" aria-pressed="true">All</button>
+   <button id="f-have" data-f="have" aria-pressed="false">Have</button>
+   <button id="f-need" data-f="need" aria-pressed="false">Need</button>
+  </div>
+ </div>
+</div>
+
+<style>
+main{padding-block:28px 48px}
+section{margin-bottom:40px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;background:#000;color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px;border:2px solid var(--line)}
+.sh h2{margin:0;font-weight:900;font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.01em}
+.sh p{margin:0;color:#cfcfcf;font-size:15px;flex:1 1 260px}
+.sh b{margin-left:auto;font-size:15px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.c{position:relative;display:flex;flex-direction:column;text-align:left;min-height:190px;padding:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line);transition:transform .15s,background .15s,color .15s}
+.c:hover{transform:translateY(-3px)}
+.c .n{font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.01em}
+.c .d{margin-top:8px;font-size:14px;line-height:1.35;color:var(--mute);font-weight:500}
+.c .f{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.tag{border:1.5px solid currentColor;border-radius:999px;padding:1px 8px}
+.tag.x{color:var(--red)}
+.chk{position:absolute;top:12px;right:12px;width:28px;height:28px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px}
+.c .n{padding-right:34px}
+.c[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+:root[data-theme=dark] .c[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .c[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}}
+.c[aria-pressed=true] .d{color:inherit;opacity:.75}
+.c[aria-pressed=true] .chk{background:currentColor}
+.c[aria-pressed=true] .chk::after{content:"✓";color:#fff}
+:root[data-theme=dark] .c[aria-pressed=true] .chk::after{color:#000}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .c[aria-pressed=true] .chk::after{color:#000}}
+.c[hidden]{display:none}
+.empty{color:var(--mute);font-weight:700;padding:8px 2px}
+</style>
+<main class="wrap" id="list"></main>
+
+<style>
+footer{border-top:2px solid var(--ink);padding-block:24px 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+footer p{margin:0;max-width:70ch}
+#reset{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700}
+#reset.arm{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<footer>
+ <div class="wrap">
+  <p>Unofficial fan checklist, not affiliated with Cards Against Humanity LLC. "Discontinued" and "Limited" status is best-effort from retailer and collector listings; packs come and go from the official store. Your checkmarks are saved in this browser only.</p>
+  <button id="reset">Clear all checkmarks</button>
+ </div>
+</footer>
+
+<script>
+{
+const D="Discontinued",L="Limited run";
+const S=[
+ {id:"base",t:"Base set",p:"Where every collection starts.",i:[
+  ["main","Main Game","The current base set: 600 cards (500 white, 100 black)."],
+  ["v1","Original v1.0 base set","First printing, 550 cards. Replaced by the larger 2.0 edition.",D],
+  ["uk","UK Edition","Regional base set with British references."],
+  ["ca","Canadian Edition","Regional base set with Canadian references."],
+  ["au","Australian Edition","Regional base set with Australian references."]
+ ]},
+ {id:"boxes",t:"Big boxes",p:"The 300-card expansions.",i:[
+  ["red","Red Box","300 cards: the old First, Second and Third Expansions combined.",D+" (standalone)"],
+  ["blue","Blue Box","300 cards: the old Fourth, Fifth and Sixth Expansions combined.",D+" (standalone)"],
+  ["green","Green Box","300 all-new cards released alongside the Red and Blue Boxes.",D+" (standalone)"],
+  ["more","More Cards Against Humanity","600 cards: the best of the Red, Blue and Green Boxes plus 50 new ones."],
+  ["absurd","Absurd Box","300-card expansion of weirder cards."],
+  ["every","Everything Box","300-card expansion."],
+  ["hot","Hot Box","300-card expansion, released 2023."]
+ ]},
+ {id:"packs",t:"Themed packs",p:"Small packs, around 30 cards each.",i:[
+  ["90s","90s Nostalgia Pack","1990s-themed."],
+  ["00s","2000s Nostalgia Pack","2000s-themed."],
+  ["ai","A.I. Pack","Cards written by a computer. Started as a Black Friday 2019 limited edition."],
+  ["human","Human Pack","The human-written twin of the A.I. Pack."],
+  ["ass","Ass Pack",""],
+  ["college","College Pack",""],
+  ["dad","Dad Pack",""],
+  ["design","Design Pack","Written by designers riffing on the \"seven dirty words.\""],
+  ["fantasy","Fantasy Pack",""],
+  ["food","Food Pack",""],
+  ["geek","Geek Pack","Video games, D&D and other nerd stuff."],
+  ["period","Period Pack",""],
+  ["pride","Pride Pack",""],
+  ["america","Saves America Pack",""],
+  ["scifi","Sci-Fi Pack",""],
+  ["science","Science Pack",""],
+  ["season","Seasons Greetings Pack","Holiday cards from the 2012–2014 Holiday Packs plus new ones."],
+  ["theatre","Theatre Pack",""],
+  ["weed","Weed Pack",""],
+  ["www","World Wide Web Pack",""],
+  ["climate","Climate Catastrophe Pack",""],
+  ["culture","Culture Wars Pack","Released 2023."],
+  ["pic1","Picture Card Pack 1",""],
+  ["pic2","Picture Card Pack 2",""],
+  ["pic3","Picture Card Pack 3",""]
+ ]},
+ {id:"bundles",t:"Bundles",p:"Several packs in one box, often with a few bonus cards.",i:[
+  ["nasty","Nasty Bundle","Period, Weed, Booty and Saves America Packs plus Picture Card Packs 1 & 2."],
+  ["nerd","Nerd Bundle","Fantasy, Sci-Fi, World Wide Web, A.I., Geek and Human Packs plus bonus cards."],
+  ["gems","Hidden Gems Bundle","Six older themed packs plus a few new cards."],
+  ["pop","Pop Culture Bundle",""],
+  ["ultimate","Ultimate Expansion","Red, Blue, Green, Absurd and Everything Boxes, 13 packs and 100 blank cards, in a case."]
+ ]},
+ {id:"retired",t:"Discontinued & limited releases",p:"Out of print, promo-only, or sold for a short time. Mostly found secondhand now.",i:[
+  ["e1","First Expansion","100 cards. Now part of the Red Box.",D],
+  ["e2","Second Expansion","100 cards. Now part of the Red Box.",D],
+  ["e3","Third Expansion","100 cards. Now part of the Red Box.",D],
+  ["e4","Fourth Expansion","100 cards. Now part of the Blue Box.",D],
+  ["e5","Fifth Expansion","100 cards. Now part of the Blue Box.",D],
+  ["e6","Sixth Expansion","100 cards. Now part of the Blue Box.",D],
+  ["h12","2012 Holiday Pack","",L],
+  ["h13","2013 Holiday Pack","",L],
+  ["h14","2014 Holiday Pack","",L],
+  ["jew","Jew Pack","2015 holiday release; pulled from Target in 2017.",L],
+  ["hillary","Vote for Hillary Pack","2016 election pack.",L],
+  ["trump","Vote for Trump Pack","2016 election pack.",L],
+  ["post","Post-Trump Pack","Election follow-up pack.",L],
+  ["fascism","Fascism Pack","Promo tied to the game Secret Hitler.",L],
+  ["hoc","House of Cards Pack","TV show promo.",L],
+  ["mass","Mass Effect Pack","Video game promo.",L],
+  ["retail","Retail Product Pack","Cards about retail, plus a scratch ticket.",L],
+  ["tabletop","TableTop Pack","Promo from the TableTop web series.",L]
+ ]}
+];
+const K="cah-checklist-v1";
+let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+let filter="all";
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const list=document.getElementById("list");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}" aria-pressed="false"><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="f">${st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+const cards=[...list.querySelectorAll(".c")];
+function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
+function render(){
+ let n=0;
+ for(const c of cards){const on=!!have[c.dataset.k];if(on)n++;c.setAttribute("aria-pressed",on);c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ const t=cards.length,p=t?Math.round(n/t*100):0;
+ document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
+ document.getElementById("pct").textContent=p+"%";
+ document.getElementById("fill").style.width=p+"%";
+ document.getElementById("track").setAttribute("aria-valuenow",p);
+ for(const s of S){
+  const sec=document.getElementById(s.id),cs=[...sec.querySelectorAll(".c")];
+  sec.querySelector("[data-sc]").textContent=`${cs.filter(c=>have[c.dataset.k]).length} / ${cs.length}`;
+  sec.querySelector(".empty").hidden=cs.some(c=>!c.hidden);
+ }
+}
+list.addEventListener("click",e=>{const c=e.target.closest(".c");if(!c)return;const k=c.dataset.k;if(have[k])delete have[k];else have[k]=1;save();render()});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;for(const x of e.currentTarget.children)x.setAttribute("aria-pressed",x===b);render()});
+const r=document.getElementById("reset");let tm;
+r.addEventListener("click",()=>{if(r.classList.contains("arm")){have={};save();render();r.classList.remove("arm");r.textContent="Clear all checkmarks";clearTimeout(tm)}else{r.classList.add("arm");r.textContent="Tap again to clear";tm=setTimeout(()=>{r.classList.remove("arm");r.textContent="Clear all checkmarks"},3000)}});
+render();
+}
+</script>
+</body>
+</html>
