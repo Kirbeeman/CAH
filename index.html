@@ -97,6 +97,11 @@ section{margin-bottom:40px}
 .c[aria-pressed=true] .chk::after{content:"✓";color:#fff}
 :root[data-theme=dark] .c[aria-pressed=true] .chk::after{color:#000}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .c[aria-pressed=true] .chk::after{color:#000}}
+.c.cov{border-style:dashed;box-shadow:none;overflow:hidden}
+.c.cov>:not(.ban){opacity:.4}
+.c.cov .chk::after{content:"✓"}
+.ban{display:none}
+.c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;top:50%;transform:translateY(-50%) rotate(-7deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .c[hidden]{display:none}
 .empty{color:var(--mute);font-weight:700;padding:8px 2px}
 </style>
@@ -191,17 +196,24 @@ const S=[
   ["tabletop","TableTop Pack","Promo from the TableTop web series.",L]
  ]}
 ];
+const B={
+ nasty:["period","weed","america","pic1","pic2"],
+ nerd:["fantasy","scifi","www","ai","geek","human"],
+ ultimate:["red","blue","green","absurd","every","90s","00s","pride","dad","science","college","food","pic1","pic2","pic3"]
+};
+const NM={};for(const s of S)for(const [k,n] of s.i)NM[k]=n;
 const K="cah-checklist-v1";
 let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 let filter="all";
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=document.getElementById("list");
-list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}" aria-pressed="false"><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="f">${st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}" aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="f">${st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function render(){
  let n=0;
- for(const c of cards){const on=!!have[c.dataset.k];if(on)n++;c.setAttribute("aria-pressed",on);c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);
+ for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on)n++;c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
  const t=cards.length,p=t?Math.round(n/t*100):0;
  document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
  document.getElementById("pct").textContent=p+"%";
@@ -209,7 +221,7 @@ function render(){
  document.getElementById("track").setAttribute("aria-valuenow",p);
  for(const s of S){
   const sec=document.getElementById(s.id),cs=[...sec.querySelectorAll(".c")];
-  sec.querySelector("[data-sc]").textContent=`${cs.filter(c=>have[c.dataset.k]).length} / ${cs.length}`;
+  sec.querySelector("[data-sc]").textContent=`${cs.filter(c=>have[c.dataset.k]||c.classList.contains("cov")).length} / ${cs.length}`;
   sec.querySelector(".empty").hidden=cs.some(c=>!c.hidden);
  }
 }
