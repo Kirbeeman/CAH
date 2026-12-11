@@ -37,7 +37,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
  <div class="wrap">
   <div>
    <h1>Expansion checklist</h1>
-   <p>Every official base set, box, themed pack and bundle, plus the retired and limited ones. Tap a card when it's in your collection.</p>
+   <p>Every official base set, box, themed pack and bundle, plus the retired and limited ones. Tap a card when it's in your collection. The progress bar counts US releases; regional editions sit at the bottom as optional.</p>
   </div>
   <div class="hand" aria-hidden="true">
    <div class="pc b">My shelf is still missing ______.<small>Pick 1</small></div>
@@ -104,6 +104,8 @@ section{margin-bottom:40px}
 .c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;top:50%;transform:translateY(-50%) rotate(-7deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .c[hidden]{display:none}
 .empty{color:var(--mute);font-weight:700;padding:8px 2px}
+#optional .sh{background:var(--card);color:var(--ink);border-style:dashed}
+#optional .sh p{color:var(--mute)}
 </style>
 <main class="wrap" id="list"></main>
 
@@ -127,10 +129,7 @@ const D="Discontinued",L="Limited run";
 const S=[
  {id:"base",t:"Base set",p:"Where every collection starts.",i:[
   ["main","Main Game","The current base set: 600 cards (500 white, 100 black)."],
-  ["v1","Original v1.0 base set","First printing, 550 cards. Replaced by the larger 2.0 edition.",D],
-  ["uk","UK Edition","Regional base set with British references."],
-  ["ca","Canadian Edition","Regional base set with Canadian references."],
-  ["au","Australian Edition","Regional base set with Australian references."]
+  ["v1","Original v1.0 base set","First printing, 550 cards. Replaced by the larger 2.0 edition.",D]
  ]},
  {id:"boxes",t:"Big boxes",p:"The 300-card expansions.",i:[
   ["red","Red Box","300 cards: the old First, Second and Third Expansions combined.",D+" (standalone)"],
@@ -195,6 +194,11 @@ const S=[
   ["mass","Mass Effect Pack","Video game promo.",L],
   ["retail","Retail Product Pack","Cards about retail, plus a scratch ticket.",L],
   ["tabletop","TableTop Pack","Promo from the TableTop web series.",L]
+ ]},
+ {id:"optional",o:1,t:"Optional: non-US releases",p:"Regional versions of the base game. Not counted in the progress bar.",i:[
+  ["uk","UK Edition","Regional base set with British references."],
+  ["ca","Canadian Edition","Regional base set with Canadian references."],
+  ["au","Australian Edition","Regional base set with Australian references."]
  ]}
 ];
 const B={
@@ -210,14 +214,14 @@ let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 let filter="all";
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=document.getElementById("list");
-list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}" aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="f">${st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="f">${st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function render(){
  let n=0;
  const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);
- for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on)n++;c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
- const t=cards.length,p=t?Math.round(n/t*100):0;
+ for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on&&!c.dataset.o)n++;c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ const t=cards.filter(c=>!c.dataset.o).length,p=t?Math.round(n/t*100):0;
  document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
  document.getElementById("pct").textContent=p+"%";
  document.getElementById("fill").style.width=p+"%";
