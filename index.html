@@ -32,6 +32,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
 .pc.w{background:#fff;color:#000;left:38%;top:14px;transform:rotate(5deg)}
 .pc.w2{background:#fff;color:#000;left:64%;top:6px;transform:rotate(14deg)}
 @media(max-width:700px){.top .wrap{grid-template-columns:1fr}.hand{height:190px}.pc{width:128px;height:170px;font-size:15px}}
+@media(max-width:600px){.top{padding-block:24px 20px;overflow:hidden}.top p{font-size:15px}.hand{display:none}}
 </style>
 <header class="top">
  <div class="wrap">
@@ -62,6 +63,16 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
 .cards b{color:var(--ink);font-weight:900;font-size:17px}
 .opt{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer}
 .opt span{color:var(--mute);font-weight:500}
+.opt i,.opt em{font-style:normal}.opt em{display:none}
+@media(max-width:600px){
+ .bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"count pct" "track track" "cards cards" "opt tabs";gap:6px 10px;padding-block:8px}
+ .count{grid-area:count;font-size:18px}.count span{font-size:14px}
+ .pct{grid-area:pct;font-size:18px}
+ .track{grid-area:track;height:14px}
+ .cards{grid-area:cards;margin:0;font-size:13px}.cards b{font-size:14px}
+ .opt{grid-area:opt;font-size:13px;min-height:40px;gap:6px}.opt i,.opt span{display:none}.opt em{display:inline}.opt input{width:20px;height:20px}
+ .tabs{grid-area:tabs;gap:4px}.tabs button{min-height:40px;padding:0 10px;font-size:14px}
+}
 .opt input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 </style>
 <div class="bar" role="region" aria-label="Collection progress">
@@ -70,7 +81,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
   <div class="track" role="progressbar" id="track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
   <div class="pct" id="pct">0%</div>
   <div class="cards" id="cards"><b>0</b> cards in your collection</div>
-  <label class="opt" for="comp"><input type="checkbox" id="comp"> Include other base sets <span>(optional)</span></label>
+  <label class="opt" for="comp"><input type="checkbox" id="comp"> <i>Include other base sets</i><em>Other base sets</em> <span>(optional)</span></label>
   <div class="tabs" id="tabs">
    <button id="f-all" data-f="all" aria-pressed="true">All</button>
    <button id="f-have" data-f="have" aria-pressed="false">Have</button>
@@ -112,6 +123,19 @@ section{margin-bottom:40px}
 .c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;top:50%;transform:translateY(-50%) rotate(-7deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .c[hidden]{display:none}
 .empty{color:var(--mute);font-weight:700;padding:8px 2px}
+@media(max-width:600px){
+ main{padding-block:16px 32px}
+ section{margin-bottom:28px}
+ .sh{padding:12px 14px;border-radius:12px;margin-bottom:10px}
+ .sh p{font-size:13px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .c{min-height:132px;padding:12px;border-radius:10px}
+ .c .n{font-size:15px;padding-right:28px}
+ .c .d{font-size:13px;margin-top:6px}
+ .c .f{padding-top:8px;font-size:12px}
+ .chk{top:10px;right:10px;width:26px;height:26px;font-size:16px}
+ .c.cov .ban{font-size:12px;padding:5px 12px}
+}
 #optional .sh,#other .sh{background:var(--card);color:var(--ink);border-style:dashed}
 #optional .sh p,#other .sh p{color:var(--mute)}
 </style>
