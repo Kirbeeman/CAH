@@ -58,6 +58,8 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards{flex:1 0 100%;order:-1;margin-bottom:-4px;font-size:15px;color:var(--mute);font-weight:600}
+.cards b{color:var(--ink);font-weight:900;font-size:17px}
 .opt{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer}
 .opt span{color:var(--mute);font-weight:500}
 .opt input{width:22px;height:22px;accent-color:var(--ink);margin:0}
@@ -67,6 +69,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
   <div class="count" id="count">0 <span>of 0</span></div>
   <div class="track" role="progressbar" id="track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
   <div class="pct" id="pct">0%</div>
+  <div class="cards" id="cards"><b>0</b> cards in your collection</div>
   <label class="opt" for="comp"><input type="checkbox" id="comp"> Include other base sets <span>(optional)</span></label>
   <div class="tabs" id="tabs">
    <button id="f-all" data-f="all" aria-pressed="true">All</button>
@@ -259,6 +262,10 @@ const B={
  nerd:["fantasy","scifi","www","ai","geek","human"],
  ultimate:["red","blue","green","absurd","every","90s","00s","pride","dad","science","college","food","pic1","pic2","pic3"]
 };
+// Cards per item. X = confirmed counts; everything else is an estimate (shown as "About").
+const X={main:600,v1:550,red:300,blue:300,green:300,more:600,absurd:300,every:300,hot:300,super:300,balls:30,billion:30,intl:600,uk:600,nasty:10,nerd:10,gems:10,pop:10,bigbad:10,ultimate:0};
+const E={forher:600,c100:600,clams:600,tiny:600,ca:600,au:600,es:600,e1:100,e2:100,e3:100,e4:100,e5:100,e6:100,pax12:10,paxe13a:10,paxe13b:10,paxe13c:10,paxp13:10,paxe14:10,paxe14p:5,paxp14p:5,paxp15a:10,paxp15b:10,paxp15c:10,bbb:10,jackwhite:10,ukkit:30,cakit:30};
+const CN=k=>k in X?[X[k],1]:[k in E?E[k]:30,0];
 const NM={};for(const s of S)for(const [k,n] of s.i)NM[k]=n;
 const K="cah-checklist-v1";
 let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
@@ -269,13 +276,14 @@ list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function render(){
- let n=0,t=0,gOn=false,gAny=false;
+ let n=0,t=0,gOn=false,gAny=false,cn=0,ex=1;
  const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);
- for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [v,x]=CN(k);cn+=v;if(!x&&v)ex=0}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
  if(gAny){t++;if(gOn)n++;if(filter==="need")for(const c of cards)if(c.dataset.g&&gOn)c.hidden=true}
  const p=t?Math.round(n/t*100):0;
  document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
  document.getElementById("pct").textContent=p+"%";
+ document.getElementById("cards").innerHTML=`${ex?"":"About "}<b>${cn.toLocaleString()}</b> card${cn===1?"":"s"} in your collection`;
  document.getElementById("fill").style.width=p+"%";
  document.getElementById("track").setAttribute("aria-valuenow",p);
  for(const s of S){
