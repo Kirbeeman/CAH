@@ -102,6 +102,7 @@ section{margin-bottom:40px}
 .c:hover{transform:translateY(-3px)}
 .c .n{font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.01em}
 .c .d{margin-top:8px;font-size:14px;line-height:1.35;color:var(--mute);font-weight:500}
+.cc{display:block;margin-top:8px;font-size:13px;font-weight:700}
 .c .f{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700}
 .tag{border:1.5px solid currentColor;border-radius:999px;padding:1px 8px}
 .tag.x{color:var(--red)}
@@ -286,32 +287,41 @@ const B={
  nerd:["fantasy","scifi","www","ai","geek","human"],
  ultimate:["red","blue","green","absurd","every","90s","00s","pride","dad","science","college","food","pic1","pic2","pic3"]
 };
-// Cards per item. X = confirmed counts; everything else is an estimate (shown as "About").
-const X={main:600,v1:550,red:300,blue:300,green:300,more:600,absurd:300,every:300,hot:300,super:300,balls:30,billion:30,intl:600,uk:600,nasty:10,nerd:10,gems:10,pop:10,bigbad:10,ultimate:0};
-const E={forher:600,c100:600,clams:600,tiny:600,ca:600,au:600,es:600,e1:100,e2:100,e3:100,e4:100,e5:100,e6:100,pax12:10,paxe13a:10,paxe13b:10,paxe13c:10,paxp13:10,paxe14:10,paxe14p:5,paxp14p:5,paxp15a:10,paxp15b:10,paxp15c:10,bbb:10,jackwhite:10,ukkit:30,cakit:30};
-const CN=k=>k in X?[X[k],1]:[k in E?E[k]:30,0];
-// Confirmed white/black splits; everything else is estimated at about 80% white.
-const WB={main:[500,100],intl:[510,90],uk:[500,100],super:[246,54]};
-const SP=(k,v)=>k in WB?[WB[k][0],WB[k][1],1]:[Math.round(v*.8),v-Math.round(v*.8),0];
+// White/black cards per item: [white, black, how sure].
+// 2 = counted card by card (official store or card database), 1 = official total with estimated split, 0 = estimate.
+const C={main:[500,100,2],v1:[460,90,0],forher:[500,100,0],c100:[500,100,0],clams:[500,100,0],tiny:[500,100,0],
+ red:[238,62,1],blue:[224,76,1],green:[245,55,1],more:[480,120,1],absurd:[255,45,1],every:[240,60,1],hot:[240,60,1],super:[246,54,2],
+ "90s":[25,7,2],"00s":[25,5,2],ai:[30,0,2],human:[28,2,2],ass:[27,3,2],college:[24,6,2],dad:[24,6,2],fantasy:[26,6,2],food:[24,6,2],geek:[24,6,2],
+ period:[24,6,2],pride:[25,5,2],america:[26,7,2],scifi:[23,7,2],science:[23,7,2],season:[23,7,2],theatre:[25,5,2],weed:[25,5,2],www:[21,9,2],
+ balls:[24,6,1],billion:[24,6,1],
+ nasty:[8,2,1],nerd:[9,1,2],gems:[7,3,2],pop:[8,2,1],bigbad:[8,2,1],ultimate:[0,0,2],
+ e1:[112,28,2],e2:[84,28,2],e3:[77,25,2],e4:[71,31,2],e5:[78,25,2],e6:[77,26,2],
+ h12:[23,7,2],h13:[21,9,2],h14:[24,7,2],jew:[25,5,2],hillary:[12,3,2],trump:[12,3,2],post:[22,3,2],fascism:[15,2,2],hoc:[16,9,2],mass:[10,4,2],
+ retail:[19,1,2],tabletop:[12,3,2],rej1:[16,8,2],rej2:[24,10,2],rej3:[23,2,2],cats:[27,3,2],retmini:[3,2,2],hanukkah:[7,0,2],midterm:[16,2,2],
+ desertbus:[19,5,2],hidden:[15,0,2],bbb:[8,2,0],clickhole:[10,5,2],jackwhite:[6,1,2],
+ pax12:[9,5,2],paxe13a:[0,2,2],paxe13b:[8,2,2],paxe13c:[8,2,2],paxp13:[37,7,2],paxe14:[22,5,2],paxe14p:[8,2,2],paxp14p:[5,5,2],paxp15a:[8,2,2],paxp15b:[8,2,2],paxp15c:[8,2,2],
+ uk:[500,100,2],intl:[510,90,2],ca:[500,100,0],au:[500,100,0],es:[500,100,0],ukkit:[74,20,2],cakit:[23,8,2]};
+const CC=k=>C[k]||[24,6,0];
 const NM={};for(const s of S)for(const [k,n] of s.i)NM[k]=n;
 const K="cah-checklist-v1";
 let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 let filter="all",comp=false;try{comp=localStorage.getItem(K+"-comp")==="1"}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=document.getElementById("list");
-list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span><span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function render(){
- let n=0,t=0,gOn=false,gAny=false,cn=0,ex=1,cw=0,cb=0,sx=1;
+ let n=0,t=0,gOn=false,gAny=false,cw=0,cb=0,sx=1,tx=1;
  const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);
- for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [v,x]=CN(k);cn+=v;if(!x&&v)ex=0;const [w,bk,y]=SP(k,v);cw+=w;cb+=bk;if(!y&&v)sx=0}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [w,bk,y]=CC(k);cw+=w;cb+=bk;if(w+bk){if(y<2)sx=0;if(y<1)tx=0}}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
  if(gAny){t++;if(gOn)n++;if(filter==="need")for(const c of cards)if(c.dataset.g&&gOn)c.hidden=true}
  const p=t?Math.round(n/t*100):0;
  document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
  document.getElementById("pct").textContent=p+"%";
  const f=x=>x.toLocaleString();
- document.getElementById("cards").innerHTML=`${sx?"":"About "}<b>${f(cw)}</b> white · <b>${f(cb)}</b> black · ${ex?"":sx?"about ":""}<b>${f(cn)}</b> total<span class="lg"> card${cn===1?"":"s"} in your collection</span>`;
+ const cn=cw+cb;
+ document.getElementById("cards").innerHTML=`${sx?"":"About "}<b>${f(cw)}</b> white · <b>${f(cb)}</b> black · ${tx?"":sx?"about ":""}<b>${f(cn)}</b> total<span class="lg"> card${cn===1?"":"s"} in your collection</span>`;
  document.getElementById("fill").style.width=p+"%";
  document.getElementById("track").setAttribute("aria-valuenow",p);
  for(const s of S){
