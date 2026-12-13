@@ -69,7 +69,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
  .count{grid-area:count;font-size:18px}.count span{font-size:14px}
  .pct{grid-area:pct;font-size:18px}
  .track{grid-area:track;height:14px}
- .cards{grid-area:cards;margin:0;font-size:13px}.cards b{font-size:14px}
+ .cards{grid-area:cards;margin:0;font-size:13px}.cards b{font-size:14px}.cards .lg{display:none}
  .opt{grid-area:opt;font-size:13px;min-height:40px;gap:6px}.opt i,.opt span{display:none}.opt em{display:inline}.opt input{width:20px;height:20px}
  .tabs{grid-area:tabs;gap:4px}.tabs button{min-height:40px;padding:0 10px;font-size:14px}
 }
@@ -80,7 +80,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
   <div class="count" id="count">0 <span>of 0</span></div>
   <div class="track" role="progressbar" id="track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
   <div class="pct" id="pct">0%</div>
-  <div class="cards" id="cards"><b>0</b> cards in your collection</div>
+  <div class="cards" id="cards"><b>0</b> white · <b>0</b> black · <b>0</b> total<span class="lg"> cards in your collection</span></div>
   <label class="opt" for="comp"><input type="checkbox" id="comp"> <i>Include other base sets</i><em>Other base sets</em> <span>(optional)</span></label>
   <div class="tabs" id="tabs">
    <button id="f-all" data-f="all" aria-pressed="true">All</button>
@@ -290,6 +290,9 @@ const B={
 const X={main:600,v1:550,red:300,blue:300,green:300,more:600,absurd:300,every:300,hot:300,super:300,balls:30,billion:30,intl:600,uk:600,nasty:10,nerd:10,gems:10,pop:10,bigbad:10,ultimate:0};
 const E={forher:600,c100:600,clams:600,tiny:600,ca:600,au:600,es:600,e1:100,e2:100,e3:100,e4:100,e5:100,e6:100,pax12:10,paxe13a:10,paxe13b:10,paxe13c:10,paxp13:10,paxe14:10,paxe14p:5,paxp14p:5,paxp15a:10,paxp15b:10,paxp15c:10,bbb:10,jackwhite:10,ukkit:30,cakit:30};
 const CN=k=>k in X?[X[k],1]:[k in E?E[k]:30,0];
+// Confirmed white/black splits; everything else is estimated at about 80% white.
+const WB={main:[500,100],intl:[510,90],uk:[500,100],super:[246,54]};
+const SP=(k,v)=>k in WB?[WB[k][0],WB[k][1],1]:[Math.round(v*.8),v-Math.round(v*.8),0];
 const NM={};for(const s of S)for(const [k,n] of s.i)NM[k]=n;
 const K="cah-checklist-v1";
 let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
@@ -300,14 +303,15 @@ list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function render(){
- let n=0,t=0,gOn=false,gAny=false,cn=0,ex=1;
+ let n=0,t=0,gOn=false,gAny=false,cn=0,ex=1,cw=0,cb=0,sx=1;
  const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);
- for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [v,x]=CN(k);cn+=v;if(!x&&v)ex=0}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [v,x]=CN(k);cn+=v;if(!x&&v)ex=0;const [w,bk,y]=SP(k,v);cw+=w;cb+=bk;if(!y&&v)sx=0}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
  if(gAny){t++;if(gOn)n++;if(filter==="need")for(const c of cards)if(c.dataset.g&&gOn)c.hidden=true}
  const p=t?Math.round(n/t*100):0;
  document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
  document.getElementById("pct").textContent=p+"%";
- document.getElementById("cards").innerHTML=`${ex?"":"About "}<b>${cn.toLocaleString()}</b> card${cn===1?"":"s"} in your collection`;
+ const f=x=>x.toLocaleString();
+ document.getElementById("cards").innerHTML=`${sx?"":"About "}<b>${f(cw)}</b> white · <b>${f(cb)}</b> black · ${ex?"":sx?"about ":""}<b>${f(cn)}</b> total<span class="lg"> card${cn===1?"":"s"} in your collection</span>`;
  document.getElementById("fill").style.width=p+"%";
  document.getElementById("track").setAttribute("aria-valuenow",p);
  for(const s of S){
