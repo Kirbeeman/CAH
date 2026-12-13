@@ -25,6 +25,23 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
 .top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
 .top h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
 .top p{margin:0;color:#cfcfcf;max-width:60ch}
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.save button{min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:999px;background:#fff;color:#000;font-weight:800}
+.save button+button{background:#000;color:#fff}
+.save button:disabled{opacity:.6}
+#savemsg{color:#cfcfcf;font-size:14px}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hand,.save,.opt,.tabs,footer,.empty{display:none!important}
+ .top{padding-block:12px}.top p{display:none}
+ .bar{position:static;border-bottom:1px solid #000}
+ body{background:#fff;color:#000}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+ .c{min-height:0;padding:10px;break-inside:avoid;box-shadow:none}
+ .c .d{display:none}
+ .sh{break-after:avoid;padding:10px 14px}
+ section{margin-bottom:16px}
+}
 .hand{position:relative;height:220px}
 .pc{position:absolute;width:150px;height:200px;border-radius:12px;padding:16px;font-weight:800;font-size:17px;line-height:1.2;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .pc small{position:absolute;left:16px;bottom:12px;font-size:13px;font-weight:700}
@@ -39,6 +56,7 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--red);outline-offse
   <div>
    <h1>Expansion checklist</h1>
    <p>Every official base set, box, themed pack and bundle, plus the retired and limited ones. Tap a card when it's in your collection. The progress bar counts US releases. Novelty base sets and regional editions are optional extras.</p>
+   <div class="save"><button id="savepng">Save picture</button><button id="savepdf">Save PDF</button><span id="savemsg" role="status"></span></div>
   </div>
   <div class="hand" aria-hidden="true">
    <div class="pc b">My shelf is still missing ______.<small>Pick 1</small></div>
@@ -311,9 +329,10 @@ const list=document.getElementById("list");
 list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span><span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
+function byMap(){const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);return by}
 function render(){
  let n=0,t=0,gOn=false,gAny=false,cw=0,cb=0,sx=1,tx=1;
- const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);
+ const by=byMap();
  for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [w,bk,y]=CC(k);cw+=w;cb+=bk;if(w+bk){if(y<2)sx=0;if(y<1)tx=0}}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
  if(gAny){t++;if(gOn)n++;if(filter==="need")for(const c of cards)if(c.dataset.g&&gOn)c.hidden=true}
  const p=t?Math.round(n/t*100):0;
@@ -335,6 +354,55 @@ list.addEventListener("click",e=>{const c=e.target.closest(".c");if(!c)return;co
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;for(const x of e.currentTarget.children)x.setAttribute("aria-pressed",x===b);render()});
 const r=document.getElementById("reset");let tm;
 r.addEventListener("click",()=>{if(r.classList.contains("arm")){have={};save();render();r.classList.remove("arm");r.textContent="Clear all checkmarks";clearTimeout(tm)}else{r.classList.add("arm");r.textContent="Tap again to clear";tm=setTimeout(()=>{r.classList.remove("arm");r.textContent="Clear all checkmarks"},3000)}});
+const msg=document.getElementById("savemsg");
+function fit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"}
+async function savePng(btn){
+ btn.disabled=true;msg.textContent="Making picture…";
+ try{
+  try{await document.fonts.ready}catch(e){}
+  const by=byMap();
+  const secs=S.map(s=>({t:s.t,all:s.g?1:s.i.length,g:s.g,items:s.i.filter(([k])=>have[k]||by[k]).map(([k,n])=>n)})).filter(x=>x.items.length);
+  const W=1080,P=64,G=40,CW=(W-P*2-G)/2,RH=46;
+  let H=P+64+24+46+30+20+40+44;
+  for(const x of secs)H+=64+Math.ceil(x.items.length/2)*RH+28;
+  if(!secs.length)H+=60;
+  H+=70;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d"),F="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+  x.fillStyle="#000";x.fillRect(0,0,W,H);x.textBaseline="top";
+  let y=P;
+  x.fillStyle="#fff";x.font=`900 56px ${F}`;x.fillText("My CAH collection",P,y);y+=64+24;
+  const cnt=document.getElementById("count").textContent.trim(),pct=document.getElementById("pct").textContent.trim();
+  x.font=`800 34px ${F}`;x.fillText(cnt,P,y);x.textAlign="right";x.fillText(pct,W-P,y);x.textAlign="left";y+=46;
+  x.strokeStyle="#fff";x.lineWidth=4;const bw=W-P*2,bh=28,r=14;
+  const rr=(w)=>{x.beginPath();if(x.roundRect)x.roundRect(P,y,w,bh,r);else x.rect(P,y,w,bh)};
+  rr(bw);x.stroke();const pw=bw*(parseFloat(pct)||0)/100;if(pw>0){rr(Math.max(pw,bh));x.fill()}
+  y+=bh+20;
+  x.fillStyle="#bbb";x.font=`600 26px ${F}`;x.fillText(fit(x,document.getElementById("cards").textContent.replace(/\s+/g," ").trim(),bw),P,y);y+=40+44;
+  if(!secs.length){x.fillStyle="#fff";x.font=`700 30px ${F}`;x.fillText("Nothing checked yet.",P,y);y+=60}
+  for(const s of secs){
+   x.fillStyle="#fff";x.font=`900 36px ${F}`;x.fillText(fit(x,s.t,bw-140),P,y);
+   x.font=`700 28px ${F}`;x.fillStyle="#bbb";x.textAlign="right";x.fillText(s.g?"1 / 1":`${s.items.length} / ${s.all}`,W-P,y+4);x.textAlign="left";
+   y+=56;x.fillStyle="#555";x.fillRect(P,y-8,bw,2);
+   x.fillStyle="#fff";x.font=`600 28px ${F}`;
+   s.items.forEach((n,i)=>{const cx=P+(i%2)*(CW+G),cy=y+Math.floor(i/2)*RH;x.fillText(fit(x,"✓  "+n,CW),cx,cy)});
+   y+=Math.ceil(s.items.length/2)*RH+28;
+  }
+  x.fillStyle="#888";x.font=`600 24px ${F}`;x.fillText("cah.kirbee213.tv",P,H-P);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const file=new File([blob],"cah-collection.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:"My CAH collection"});msg.textContent="";return}
+   catch(e){if(e.name==="AbortError"){msg.textContent="";return}}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cah-collection.png";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  msg.textContent="Saved cah-collection.png";
+ }catch(e){msg.textContent="Couldn't make the picture here."}
+ finally{btn.disabled=false}
+}
+document.getElementById("savepng").addEventListener("click",e=>savePng(e.currentTarget));
+document.getElementById("savepdf").addEventListener("click",()=>{try{window.print();msg.textContent=""}catch(e){msg.textContent="Printing isn't available here."}});
 const cb=document.getElementById("comp");cb.checked=comp;
 cb.addEventListener("change",()=>{comp=cb.checked;try{localStorage.setItem(K+"-comp",comp?"1":"0")}catch(e){}render()});
 render();
