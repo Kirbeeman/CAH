@@ -126,20 +126,18 @@ section{margin-bottom:40px}
 .tag.x{color:var(--red)}
 .chk{position:absolute;top:12px;right:12px;width:28px;height:28px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px}
 .c .n{padding-right:34px}
-.c[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
-:root[data-theme=dark] .c[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .c[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}}
-.c[aria-pressed=true] .d{color:inherit;opacity:.75}
-.c[aria-pressed=true] .chk{background:currentColor}
-.c[aria-pressed=true] .chk::after{content:"✓";color:#000}
-:root[data-theme=dark] .c[aria-pressed=true] .chk::after{color:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .c[aria-pressed=true] .chk::after{color:#fff}}
+.c[aria-pressed=true],.c.cov{background:#000;color:#fff;border-color:#000}
+:root[data-theme=dark] :is(.c[aria-pressed=true],.c.cov){background:#fff;color:#000;border-color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.c[aria-pressed=true],.c.cov){background:#fff;color:#000;border-color:#fff}}
+:is(.c[aria-pressed=true],.c.cov) .d{color:inherit;opacity:.75}
+:is(.c[aria-pressed=true],.c.cov) .chk{background:currentColor}
+:is(.c[aria-pressed=true],.c.cov) .chk::after{content:"✓";color:#000}
+:root[data-theme=dark] :is(.c[aria-pressed=true],.c.cov) .chk::after{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.c[aria-pressed=true],.c.cov) .chk::after{color:#fff}}
 .chk{width:32px;height:32px;font-size:20px;line-height:1}
-.c.cov{border-style:dashed;box-shadow:none;overflow:hidden}
-.c.cov>:not(.ban){opacity:.4}
-.c.cov .chk::after{content:"✓"}
+.c.cov{overflow:hidden;padding-bottom:84px}
 .ban{display:none}
-.c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;top:50%;transform:translateY(-50%) rotate(-7deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;bottom:18px;transform:rotate(-4deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .c[hidden]{display:none}
 .empty{color:var(--mute);font-weight:700;padding:8px 2px}
 @media(max-width:600px){
@@ -153,10 +151,11 @@ section{margin-bottom:40px}
  .c .d{font-size:13px;margin-top:6px}
  .c .f{padding-top:8px;font-size:12px}
  .chk{top:10px;right:10px;width:26px;height:26px;font-size:16px}
- .c.cov .ban{font-size:12px;padding:5px 12px}
+ .c.cov{padding-bottom:66px}
+ .c.cov .ban{font-size:12px;padding:5px 12px;bottom:14px}
 }
-#optional .sh,#other .sh{background:var(--card);color:var(--ink);border-style:dashed}
-#optional .sh p,#other .sh p{color:var(--mute)}
+#optional .sh,#other .sh,#family .sh{background:var(--card);color:var(--ink);border-style:dashed}
+#optional .sh p,#other .sh p,#family .sh p{color:var(--mute)}
 </style>
 <main class="wrap" id="list"></main>
 
@@ -287,6 +286,14 @@ const S=[
   ["paxp15b","PAX Prime 2015 Food Pack B (Coconut)","",L],
   ["paxp15c","PAX Prime 2015 Food Pack C (Cherry)","",L]
  ]},
+ {id:"family",fam:1,t:"Family Edition",p:"The kid-friendly version and its expansions. Counted in the progress bar, but its cards aren't added to your card totals.",i:[
+  ["fam","Family Edition","Kid-friendly version of the game, 600 cards."],
+  ["glow","Glow in the Dark Box","300 new Family Edition cards, plus bonus stickers."],
+  ["clown","Class Clown Bundle","Smarty Pants, School Sucks and Written by Kids Packs, plus 30 blank cards."],
+  ["smarty","Smarty Pants Pack","30 cards for clever kids."],
+  ["school","School Sucks Pack","30 cards about school."],
+  ["kids","Written by Kids Pack","Family Edition cards written by kids."]
+ ]},
  {id:"optional",o:1,t:"Optional: non-US releases",p:"Regional versions of the base game. Not counted in the progress bar.",i:[
   ["uk","UK Edition","Regional base set with British references."],
   ["ca","Canadian Edition","Regional base set with Canadian references."],
@@ -303,6 +310,7 @@ const B={
  pop:["culture","90s","00s","scary","pic3","climate"],
  bigbad:["balls","billion","pussy","p100","clamo","science2"],
  nerd:["fantasy","scifi","www","ai","geek","human"],
+ clown:["smarty","school","kids"],
  ultimate:["red","blue","green","absurd","every","90s","00s","pride","dad","science","college","food","pic1","pic2","pic3"]
 };
 // White/black cards per item: [white, black, how sure].
@@ -318,7 +326,8 @@ const C={main:[500,100,2],v1:[460,90,2],forher:[500,100,0],c100:[500,100,0],clam
  retail:[19,1,2],tabletop:[12,3,2],rej1:[16,8,2],rej2:[24,10,2],rej3:[23,2,2],cats:[27,3,2],retmini:[3,2,2],hanukkah:[7,0,2],midterm:[16,2,2],
  desertbus:[19,5,2],hidden:[15,0,2],bbb:[8,2,0],clickhole:[10,5,2],jackwhite:[6,1,2],
  pax12:[9,5,2],paxe13a:[0,2,2],paxe13b:[8,2,2],paxe13c:[8,2,2],paxp13:[37,7,2],paxe14:[22,5,2],paxe14p:[8,2,2],paxp14p:[5,5,2],paxp15a:[8,2,2],paxp15b:[8,2,2],paxp15c:[8,2,2],
- uk:[500,100,2],intl:[510,90,2],ca:[500,100,0],au:[500,100,0],es:[500,100,0],ukkit:[74,20,2],cakit:[23,8,2]};
+ uk:[500,100,2],intl:[510,90,2],ca:[500,100,0],au:[500,100,0],es:[500,100,0],ukkit:[74,20,2],cakit:[23,8,2],
+ fam:[500,100,0],glow:[250,50,0],clown:[0,0,2]};
 const CC=k=>C[k]||[24,6,0];
 const NM={};for(const s of S)for(const [k,n] of s.i)NM[k]=n;
 const K="cah-checklist-v1";
@@ -326,14 +335,14 @@ let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 let filter="all",comp=false;try{comp=localStorage.getItem(K+"-comp")==="1"}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=document.getElementById("list");
-list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span><span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""}${s.fam?' data-fam="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span><span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function byMap(){const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);return by}
 function render(){
  let n=0,t=0,gOn=false,gAny=false,cw=0,cb=0,sx=1,tx=1;
  const by=byMap();
- for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on){const [w,bk,y]=CC(k);cw+=w;cb+=bk;if(w+bk){if(y<2)sx=0;if(y<1)tx=0}}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
+ for(const c of cards){const k=c.dataset.k,own=!!have[k],cov=!own&&!!by[k],on=own||cov;if(on&&!c.dataset.fam){const [w,bk,y]=CC(k);cw+=w;cb+=bk;if(w+bk){if(y<2)sx=0;if(y<1)tx=0}}if(c.dataset.g){gAny=true;if(on)gOn=true}else if(!c.dataset.o&&(!c.dataset.c||comp)){t++;if(on)n++}c.setAttribute("aria-pressed",own);c.classList.toggle("cov",cov);c.querySelector(".ban").textContent=cov?"Collected in "+by[k].join(" & "):"";c.hidden=filter==="have"?!on:filter==="need"?on:false}
  if(gAny){t++;if(gOn)n++;if(filter==="need")for(const c of cards)if(c.dataset.g&&gOn)c.hidden=true}
  const p=t?Math.round(n/t*100):0;
  document.getElementById("count").innerHTML=`${n} <span>of ${t} collected</span>`;
