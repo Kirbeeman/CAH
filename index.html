@@ -139,6 +139,18 @@ section{margin-bottom:40px}
 .ban{display:none}
 .c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;bottom:18px;transform:rotate(-4deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .c[hidden]{display:none}
+.tip{display:none;position:absolute;z-index:20;top:calc(100% - 10px);left:50%;width:min(280px,92vw);transform:translateX(-50%) rotate(-1.5deg);padding:16px 16px 12px;border:2px solid #000;border-radius:12px;background:#fff;color:#000;box-shadow:0 10px 24px rgba(0,0,0,.45);font-size:14px;font-weight:700;line-height:1.3;pointer-events:none;text-align:left}
+:root[data-theme=dark] .tip{border-color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tip{border-color:#fff}}
+.tip>b{display:block;font-weight:900;font-size:17px;letter-spacing:-.01em;margin-bottom:8px}
+.tip>span{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid #ddd}
+.tip>span i{font-style:normal;white-space:nowrap;color:#555}
+.tip>span.tt{border-top:2px solid #000;margin-top:4px;padding-top:6px;font-weight:900}
+.tip>span.tt i{color:#000}
+.tip small{display:block;margin-top:10px;font-size:12px;font-weight:800}
+@media(hover:hover){.c:hover .tip{display:block}}
+.c:focus-visible .tip{display:block}
+.c:hover,.c:focus-visible{z-index:5}
 .empty{color:var(--mute);font-weight:700;padding:8px 2px}
 @media(max-width:600px){
  main{padding-block:16px 32px}
@@ -334,8 +346,12 @@ const K="cah-checklist-v1";
 let have={};try{have=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 let filter="all",comp=false;try{comp=localStorage.getItem(K+"-comp")==="1"}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cnt=([w,b,y])=>`${y<2?"≈ ":""}${w.toLocaleString()} · ${b}`,BL={ultimate:100,clown:30};
+const tip=k=>{let w=0,b=0,y=2;const row=(n,c)=>{w+=c[0];b+=c[1];y=Math.min(y,c[2]);return `<span>${esc(n)}<i>${cnt(c)}</i></span>`};
+ const rows=B[k].map(x=>row(NM[x],CC(x))).join("")+(CC(k)[0]+CC(k)[1]?row("Bonus cards",CC(k)):"");
+ return `<span class="tip" aria-hidden="true"><b>In this box</b>${rows}${BL[k]?`<span>Blank cards<i>${BL[k]}</i></span>`:""}<span class="tt">Total<i>${cnt([w,b,y])}</i></span><small>White · black cards${BL[k]?", blanks not in total":""}</small></span>`};
 const list=document.getElementById("list");
-list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""}${s.fam?' data-fam="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span><span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""}${s.fam?' data-fam="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span>${B[k]?tip(k):""}<span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function byMap(){const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);return by}
