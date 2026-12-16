@@ -135,7 +135,8 @@ section{margin-bottom:40px}
 :root[data-theme=dark] :is(.c[aria-pressed=true],.c.cov) .chk::after{color:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.c[aria-pressed=true],.c.cov) .chk::after{color:#fff}}
 .chk{width:32px;height:32px;font-size:20px;line-height:1}
-.c.cov{overflow:hidden;padding-bottom:84px}
+.c.cov{padding-bottom:84px}
+.bw{position:absolute;inset:0;overflow:hidden;border-radius:10px;pointer-events:none}
 .ban{display:none}
 .c.cov .ban{display:block;position:absolute;left:-12px;right:-12px;bottom:18px;transform:rotate(-4deg);background:var(--red);color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:7px 18px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .c[hidden]{display:none}
@@ -468,7 +469,7 @@ const tip=k=>{let w=0,b=0,y=2;const row=(n,c)=>{w+=c[0];b+=c[1];y=Math.min(y,c[2
  const rows=B[k].map(x=>row(NM[x],CC(x))).join("")+(CC(k)[0]+CC(k)[1]?row("Bonus cards",CC(k)):"");
  return `<span class="tip" aria-hidden="true">${Q[k]?`<em>${esc(Q[k])}</em>`:""}<b>In this box</b>${rows}${BL[k]?`<span>Blank cards<i>${BL[k]}</i></span>`:""}<span class="tt">Total<i>${cnt([w,b,y])}</i></span><small>White · black cards${BL[k]?", blanks not in total":""}</small></span>`};
 const list=document.getElementById("list");
-list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""}${s.fam?' data-fam="1"':""} aria-pressed="false"><span class="ban"></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span>${B[k]?tip(k):Q[k]?`<span class="tip q" aria-hidden="true">${esc(Q[k])}<small>${esc(n)}</small></span>`:""}<span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
+list.innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><b data-sc="${s.id}"></b></div><div class="grid">${s.i.map(([k,n,d,st])=>`<button class="c" id="c-${k}" data-k="${k}"${s.o?' data-o="1"':""}${s.c?' data-c="1"':""}${s.g?' data-g="1"':""}${s.fam?' data-fam="1"':""} aria-pressed="false"><span class="bw"><span class="ban"></span></span><span class="chk" aria-hidden="true"></span><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:""}<span class="cc">${(([w,b,y])=>w+b?`${y<2?"≈ ":""}${w} white · ${b} black${s.id==="bundles"?" bonus":""}`:"")(CC(k))}</span>${B[k]?tip(k):Q[k]?`<span class="tip q" aria-hidden="true">${esc(Q[k])}<small>${esc(n)}</small></span>`:""}<span class="f">${st===0?"":st?`<span class="tag x">${esc(st)}</span>`:`<span class="tag">In print</span>`}</span></button>`).join("")}</div><p class="empty" hidden>Nothing here for this filter.</p></section>`).join("");
 const cards=[...list.querySelectorAll(".c")];
 function save(){try{localStorage.setItem(K,JSON.stringify(have))}catch(e){}}
 function byMap(){const by={};for(const b in B)if(have[b])for(const k of B[b])(by[k]=by[k]||[]).push(NM[b]);return by}
